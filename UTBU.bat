@@ -1,20 +1,16 @@
 @echo off
 title Unowhy Tools BIOS Unlocker
-
-net session >nul 2>&1
-if %errorlevel% neq 0 (
-    echo Requesting administrator privileges...
-    powershell -Command "Start-Process '%~f0' -Verb RunAs"
-    exit /b
+powershell -NoProfile -NoLogo -WindowStyle Minimized -Command ""
+fltmc >nul 2>&1
+if errorlevel 1 (
+    echo Elevating...
+    powershell.exe -NoProfile -Command "try { Start-Process -FilePath '%~f0' -Verb RunAs -ErrorAction Stop } catch { exit 1 }"
+    if errorlevel 1 exit /b 1
+    exit /b 0
 )
-
-powershell -window maximized -command ""
-
 echo Launching Unowhy Tools BIOS Unlocker...
-
 cd /d "%~dp0\BIN"
 powershell -ExecutionPolicy Bypass -File ".\flash.ps1"
-
 echo.
 pause
 exit /b 0
